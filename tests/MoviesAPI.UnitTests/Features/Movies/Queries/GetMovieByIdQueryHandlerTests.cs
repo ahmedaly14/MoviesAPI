@@ -1,4 +1,5 @@
 using AutoMapper;
+using Microsoft.Extensions.Logging.Abstractions;
 using FluentAssertions;
 using Moq;
 using MoviesAPI.Application.Common;
@@ -18,8 +19,11 @@ public class GetMovieByIdQueryHandlerTests
     private readonly Mock<IMovieRepository> _movieRepoMock = new();
     private readonly IMapper _mapper;
 
-    public GetMovieByIdQueryHandlerTests(MapperConfiguration config)
+    public GetMovieByIdQueryHandlerTests()
     {
+        var config = new MapperConfiguration(
+            cfg => cfg.AddMaps(typeof(MovieMappingProfile).Assembly),
+            NullLoggerFactory.Instance);
         _mapper = config.CreateMapper();
         _uowMock.Setup(u => u.Movies).Returns(_movieRepoMock.Object);
     }
