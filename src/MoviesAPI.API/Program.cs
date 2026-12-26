@@ -1,7 +1,9 @@
+using Microsoft.EntityFrameworkCore;
 using MoviesAPI.API.Extensions;
 using MoviesAPI.API.Middleware;
 using MoviesAPI.Application;
 using MoviesAPI.Infrastructure;
+using MoviesAPI.Infrastructure.Data;
 using Serilog;
 
 Log.Logger = new LoggerConfiguration().WriteTo.Console().CreateBootstrapLogger();
@@ -31,12 +33,15 @@ try
 
     var app = builder.Build();
 
-    if (app.Environment.IsDevelopment() || app.Environment.IsStaging())
-        await app.Services.ApplyMigrationsAsync();
+    // Creates the schema (migrations on SQL Server, model on SQLite) and seeds the
+    // demo catalog. Safe to run on every start: it no-ops when data is already there.
+    await app.Services.ApplyMigrationsAsync();
 
     app.UseMiddleware<ExceptionMiddleware>();
 
-    if (app.Environment.IsDevelopment())
+    // Swagger is on in Development and wherever Swagger:Enabled is set (the public
+    // demo sets it in appsettings.Production.json).
+    if (app.Configuration.GetValue("Swagger:Enabled", app.Environment.IsDevelopment()))
     {
         app.UseSwagger();
         app.UseSwaggerUI(c =>
@@ -48,11 +53,27 @@ try
     }
 
     app.UseSerilogRequestLogging();
-    app.UseHttpsRedirection();
+
+    // TLS is terminated by the host's proxy in production, so redirecting there
+    // only adds a hop. Local development keeps the redirect.
+    if (app.Environment.IsDevelopment())
+        app.UseHttpsRedirection();
+
+    app.UseDefaultFiles();
+    app.UseStaticFiles();
     app.UseCors("Default");
     app.UseAuthentication();
     app.UseAuthorization();
     app.MapControllers();
+
+    app.MapGet("/health", async (AppDbContext db) =>
+    {
+        var connected = await db.Database.CanConnectAsync();
+        return connected
+            ? Results.Ok(new { status = "ok", database = "connected" })
+            : Results.Json(new { status = "degraded", database = "unreachable" }, statusCode: 503);
+    }).AllowAnonymous();
+
     app.Run();
 }
 catch (Exception ex) when (ex is not HostAbortedException)
