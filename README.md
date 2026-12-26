@@ -2,6 +2,10 @@
 
 A REST API for movies, TV shows, people and reviews, built with **ASP.NET Core 8**, **Clean Architecture** and **CQRS**.
 
+**Live demo:** https://moviesapi-demo.onrender.com — Swagger UI at [`/swagger`](https://moviesapi-demo.onrender.com/swagger).
+It runs on a free instance, so the first request after an idle period can take up to a minute. The demo database is
+SQLite and is reseeded on restart; the project itself targets SQL Server.
+
 I built it to practise the parts of a real backend that tutorials tend to skip: keeping layer boundaries honest, one handler per use case, validation and caching as pipeline behaviors instead of copy-paste, a `Result<T>` for expected failures instead of exceptions everywhere, and tests around the parts that actually break.
 
 ## Features
@@ -67,7 +71,36 @@ List endpoints take pagination and filter parameters and return a `PagedResult<T
 - Refresh tokens are stored per user with their own expiry, a revoked flag, timestamps and a pointer to the token that replaced them, so token theft shows up in the data.
 - Write access to the catalog is gated by the `AdminOnly` policy; review edits and deletes check the review's owner or an admin/moderator role.
 
+## Tests
+
+```bash
+dotnet test tests/MoviesAPI.UnitTests
+```
+
+The unit tests cover the handlers and validators. `tests/MoviesAPI.IntegrationTests` boots the API through
+`WebApplicationFactory` against the EF in-memory provider; it needs a local `testhost.deps.json` next to the test
+assembly, which current test SDKs no longer copy, so run it from an IDE or fix the test host copy step first.
+
+## Deployment
+
+The repo ships a `Dockerfile` (multi-stage, .NET 8) and a `render.yaml` blueprint, so the same image runs anywhere
+that takes a container.
+
+- **Image**: `dotnet publish` into `mcr.microsoft.com/dotnet/aspnet:8.0`, listening on port `10000`
+  (`ASPNETCORE_HTTP_PORTS`).
+- **Database**: set `Database:Provider` to `Sqlite` for the demo deployment, or leave it out to use SQL Server with
+  `ConnectionStrings:DefaultConnection`. On SQLite the schema is created from the model and a small sample catalog is
+  seeded; on SQL Server the EF migrations run instead.
+- **JWT**: set `Jwt__SecretKey` as an environment variable. It must be at least 64 characters (HS512).
+- **Health check**: `GET /health` returns `{"status":"ok","database":"connected"}`.
+
+```bash
+docker build -t moviesapi .
+docker run -p 10000:10000 -e Jwt__SecretKey="<64+ char secret>" moviesapi
+```
+
 ## Running it locally
+
 
 Requirements: .NET 8 SDK and SQL Server (LocalDB is fine on Windows).
 
