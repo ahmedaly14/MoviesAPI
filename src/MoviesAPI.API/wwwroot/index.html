@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MoviesAPI - live demo</title>
+<meta name="description" content="Live demo of MoviesAPI, a REST API for movies, TV shows, people and reviews built with ASP.NET Core 8, Clean Architecture and CQRS.">
+<style>
+  :root {
+    --bg: #0b0d12;
+    --panel: #12151d;
+    --line: #232833;
+    --text: #e8ecf3;
+    --muted: #a6b0c0;
+    --accent: #7dd3fc;
+    --accent-soft: rgba(125, 211, 252, .12);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(1100px 520px at 15% -10%, #16202f 0%, var(--bg) 60%);
+    color: var(--text);
+    font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    min-height: 100vh;
+  }
+  main { max-width: 860px; margin: 0 auto; padding: 64px 24px 72px; }
+  .eyebrow {
+    font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--accent); margin: 0 0 14px;
+  }
+  h1 { font-size: clamp(2.2rem, 6vw, 3.2rem); line-height: 1.1; margin: 0 0 16px; letter-spacing: -.02em; }
+  .lede { color: var(--muted); font-size: 1.05rem; max-width: 60ch; margin: 0 0 28px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 40px; }
+  .actions a {
+    display: inline-block; padding: 11px 18px; border-radius: 10px; text-decoration: none;
+    border: 1px solid var(--line); color: var(--text); font-weight: 550; font-size: .95rem;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .actions a:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .actions a.primary { background: var(--accent); border-color: var(--accent); color: #07131a; }
+  .actions a.primary:hover { filter: brightness(1.06); }
+  .stats {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 40px;
+  }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  .stat .n { display: block; font-size: 1.7rem; font-weight: 650; letter-spacing: -.02em; }
+  .stat .l { display: block; color: var(--muted); font-size: .82rem; text-transform: uppercase; letter-spacing: .1em; margin-top: 2px; }
+  h2 { font-size: 1.05rem; margin: 36px 0 12px; letter-spacing: .01em; }
+  ul.endpoints { list-style: none; padding: 0; margin: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  ul.endpoints li { border-bottom: 1px solid var(--line); }
+  ul.endpoints li:last-child { border-bottom: 0; }
+  ul.endpoints a {
+    display: flex; gap: 12px; align-items: baseline; padding: 12px 16px;
+    text-decoration: none; color: var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .9rem;
+  }
+  ul.endpoints a:hover { background: var(--accent-soft); }
+  ul.endpoints .verb { color: var(--accent); font-size: .78rem; letter-spacing: .08em; }
+  ul.endpoints .note { margin-left: auto; color: var(--muted); font-family: inherit; font-size: .82rem; }
+  p { color: var(--muted); }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .88em;
+    background: #1a1f29; border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; color: var(--text);
+  }
+  footer { margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
+  @media (max-width: 560px) {
+    main { padding: 44px 18px 56px; }
+    .stats { grid-template-columns: 1fr; }
+    ul.endpoints .note { display: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">ASP.NET Core 8 &middot; Clean Architecture &middot; CQRS</p>
+  <h1>MoviesAPI</h1>
+  <p class="lede">
+    A REST API for movies, TV shows, people and reviews: filtering and pagination, JWT auth with
+    rotating refresh tokens, validation and caching as pipeline behaviors, and tests around the
+    parts that break. This is a live demo instance, seeded with a small sample catalog.
+  </p>
+
+  <div class="actions">
+    <a class="primary" href="/swagger">Open Swagger UI</a>
+    <a href="/swagger/v1/swagger.json">OpenAPI JSON</a>
+    <a href="https://github.com/ahmedaly14/MoviesAPI">Source on GitHub</a>
+  </div>
+
+  <section class="stats" aria-label="Catalog size">
+    <div class="stat"><span class="n" id="stat-movies">&ndash;</span><span class="l">movies</span></div>
+    <div class="stat"><span class="n" id="stat-tvshows">&ndash;</span><span class="l">TV shows</span></div>
+    <div class="stat"><span class="n" id="stat-genres">&ndash;</span><span class="l">genres</span></div>
+  </section>
+
+  <h2>Try an endpoint</h2>
+  <ul class="endpoints">
+    <li><a href="/api/movies"><span class="verb">GET</span>/api/movies<span class="note">filter, sort, paginate</span></a></li>
+    <li><a href="/api/movies/trending"><span class="verb">GET</span>/api/movies/trending<span class="note">cached 15 min</span></a></li>
+    <li><a href="/api/movies/top-rated"><span class="verb">GET</span>/api/movies/top-rated<span class="note">cached 30 min</span></a></li>
+    <li><a href="/api/movies/1"><span class="verb">GET</span>/api/movies/1<span class="note">details, cast, genres</span></a></li>
+    <li><a href="/api/tvshows"><span class="verb">GET</span>/api/tvshows<span class="note">filter, sort, paginate</span></a></li>
+    <li><a href="/api/genres"><span class="verb">GET</span>/api/genres<span class="note">cached 12 h</span></a></li>
+    <li><a href="/api/search?q=dune"><span class="verb">GET</span>/api/search?q=dune<span class="note">movies, shows, people</span></a></li>
+    <li><a href="/health"><span class="verb">GET</span>/health<span class="note">readiness check</span></a></li>
+  </ul>
+
+  <h2>Auth</h2>
+  <p>
+    Demo accounts: <code>john@example.com / User@123</code> (user) and
+    <code>admin@moviesapi.com / Admin@123</code> (admin). Sign in with
+    <code>POST /api/auth/login</code> and <code>{"email":"john@example.com","password":"User@123"}</code>,
+    then send the access token as <code>Authorization: Bearer &lt;token&gt;</code>. Catalog writes need the
+    admin role; watchlists, favorites and reviews are per user.
+  </p>
+
+  <footer>
+    Runs on a free instance, so the first request after an idle period can take up to a minute while it
+    wakes up. The demo database is SQLite and reseeds on restart; the project itself targets SQL Server.
+  </footer>
+</main>
+
+<script>
+  const set = (id, value) => { document.getElementById(id).textContent = value; };
+  const count = async (url) => {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) return;
+      const data = await res.json();
+      return Array.isArray(data) ? data.length : data.totalCount;
+    } catch { return; }
+  };
+  count('/api/movies?pageSize=1').then(v => v != null && set('stat-movies', v));
+  count('/api/tvshows?pageSize=1').then(v => v != null && set('stat-tvshows', v));
+  count('/api/genres').then(v => v != null && set('stat-genres', v));
+</script>
+</body>
+</html>
