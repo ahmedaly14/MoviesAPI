@@ -2,7 +2,7 @@
 
 A REST API for movies, TV shows, people and reviews, built with **ASP.NET Core 8**, **Clean Architecture** and **CQRS**.
 
-**Live demo:** https://moviesapi-demo.onrender.com — Swagger UI at [`/swagger`](https://moviesapi-demo.onrender.com/swagger).
+**Live demo:** https://moviesapi-7856.onrender.com — Swagger UI at [`/swagger`](https://moviesapi-7856.onrender.com/swagger).
 It runs on a free instance, so the first request after an idle period can take up to a minute. The demo database is
 SQLite and is reseeded on restart; the project itself targets SQL Server.
 
